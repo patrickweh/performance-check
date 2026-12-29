@@ -218,11 +218,9 @@ fn count_statuses(results: &[CheckResult]) -> (usize, usize, usize) {
 
 fn make_bar(count: usize, total: usize, color: &str) -> String {
     let width = 8;
-    let filled = if total > 0 {
-        (count * width / total).max(if count > 0 { 1 } else { 0 })
-    } else {
-        0
-    };
+    let filled = (count * width)
+        .checked_div(total)
+        .map_or(0, |cells| cells.max(usize::from(count > 0)));
     let bar: String = std::iter::repeat_n('█', filled)
         .chain(std::iter::repeat_n('░', width - filled))
         .collect();
